@@ -6,7 +6,7 @@ A lightweight Windows application that automatically resizes and minimizes the V
 
 ## Overview
 
-VRChat Window Control monitors SteamVR and detects the VRChat desktop window.
+VRCollapse (installed as **VRChat Window Control**) monitors SteamVR and detects the VRChat desktop window.
 
 When SteamVR starts, the application resizes the VRChat window to the configured dimensions and minimizes it automatically.
 
@@ -25,16 +25,17 @@ The application runs in the Windows system tray.
 
 - Windows 10 / 11
 - x64 architecture
+- .NET 10 runtime may be required, depending on how the installer build was published
 
 ## Installation
 
 Download and run the latest installer from [GitHub Releases](https://github.com/vor-ges/VRCollapse/releases).
 
-The installer allows you to configure startup behavior and optional shortcuts.
+The installer allows you to configure startup behavior and optional shortcuts. The application is installed as **VRChat Window Control** (`VRChatWindowControl.exe`), and its tray tooltip and settings folder use that name.
 
 ## Usage
 
-1. Launch VRCollapse.
+1. Launch VRCollapse (VRChat Window Control).
 2. The application runs in the system tray.
 3. Start SteamVR and launch VRChat.
 4. The VRChat window will be resized and minimized automatically.
@@ -49,9 +50,12 @@ Right-click the system tray icon to access the following options:
 ## Notes
 
 - VRCollapse only operates when SteamVR is running.
-- The application checks for the VRChat window for up to 120 seconds after SteamVR starts.
-- Window dimensions are saved in `%APPDATA%\VRCollapse`.
+- The application checks for the VRChat window for up to 120 seconds after SteamVR starts. If VRChat is launched more than 120 seconds after SteamVR, its window is not processed until SteamVR is restarted.
+- Only the first VRChat window found in that period is processed. If you restore the window manually, it is not minimized again until SteamVR restarts.
+- Settings are saved in `%APPDATA%\VRChatWindowControl\settings.json`.
+- Settings remain in `%APPDATA%\VRChatWindowControl` after uninstalling.
 - Closing the settings window does not exit the application.
+- Do not run multiple instances of the application at the same time.
 
 ## Development
 
@@ -79,4 +83,4 @@ This project is distributed under the [PolyForm Noncommercial License 1.0.0](htt
 - When redistributing this software, you must include a copy of the license terms (or the URL above) and the following `Required Notice` line.
 - This is a source-available license, not an open-source license as defined by the Open Source Initiative (OSI).
 
-`Required Notice: Copyright (c) 2026 vor_ges and nur_ieren`
+`Required Notice: Copyright (C) 2026 vor_ges and nur_ieren`

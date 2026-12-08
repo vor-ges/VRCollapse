@@ -6,7 +6,7 @@ SteamVRの起動を検知し、VRChatのデスクトップウィンドウを自�
 
 ## 概要
 
-VRCollapseは、SteamVRの起動状態を監視し、VRChatのウィンドウを自動的に操作するツールです。
+VRCollapse（インストール時のアプリ名は **VRChat Window Control**）は、SteamVRの起動状態を監視し、VRChatのウィンドウを自動的に操作するツールです。
 
 SteamVRの起動後にVRChatのウィンドウを検出すると、指定したサイズに変更して最小化します。
 
@@ -25,16 +25,17 @@ SteamVRの起動後にVRChatのウィンドウを検出すると、指定した�
 
 - Windows 10 / 11
 - x64 アーキテクチャ
+- インストーラーのビルド形態によっては .NET 10 ランタイムが必要な場合があります
 
 ## インストール
 
 [GitHub Releases](https://github.com/vor-ges/VRCollapse/releases)から最新のインストーラーをダウンロードして実行してください。
 
-インストール時に、Windows起動時の自動起動やショートカットの作成を設定できます。
+インストール時に、Windows起動時の自動起動やショートカットの作成を設定できます。アプリケーションは **VRChat Window Control**（`VRChatWindowControl.exe`）としてインストールされ、トレイ表示と設定フォルダにもこの名前が使われます。
 
 ## 使い方
 
-1. VRCollapseを起動します。
+1. VRCollapse（VRChat Window Control）を起動します。
 2. アプリケーションがシステムトレイに常駐します。
 3. SteamVRを起動し、VRChatを起動します。
 4. VRChatのウィンドウが自動的にリサイズ・最小化されます。
@@ -49,9 +50,12 @@ SteamVRの起動後にVRChatのウィンドウを検出すると、指定した�
 ## 注意事項
 
 - SteamVRが起動している場合のみ動作します。
-- SteamVRの起動後、最大120秒間VRChatのウィンドウを検出します。
-- 設定は `%APPDATA%\VRCollapse` に保存されます。
+- SteamVRの起動後、最大120秒間VRChatのウィンドウを検出します。SteamVR起動から120秒以上経ってからVRChatを起動した場合は、SteamVRを再起動するまでウィンドウは処理されません。
+- 処理されるのは、その期間に最初に見つかったVRChatウィンドウのみです。手動でウィンドウを戻しても、SteamVRを再起動するまで再度最小化されません。
+- 設定は `%APPDATA%\VRChatWindowControl\settings.json` に保存されます。
+- アンインストール後も `%APPDATA%\VRChatWindowControl` の設定は残ります。
 - 設定画面を閉じてもアプリケーションは終了しません。
+- アプリケーションを同時に複数起動しないでください。
 
 ## 開発環境
 
@@ -71,15 +75,12 @@ SteamVRの起動後にVRChatのウィンドウを検出すると、指定した�
 - [nur-ieren](https://github.com/nur-ieren)
 
 ## ライセンス
- 
+
 このプロジェクトは [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)（SPDX: `PolyForm-Noncommercial-1.0.0`）で提供します。
- 
+
 - 個人利用、趣味、研究、教育機関・非営利団体・公的機関などでの**非営利目的**の利用・改変・再配布が可能です
 - 営利目的での利用（会社の業務での利用など）は許可されません
 - 再配布する場合は、ライセンスの条件（または上記 URL）と、下記の `Required Notice` の行を付けてください
 - OSI の定義する「オープンソース」ではなく、ソース公開型のライセンスです
 
-`Required Notice: Copyright (c) 2026 vor_ges and nur_ieren`
-本プロジェクトに含まれるソースコード、デザイン、文章、画像、その他すべてのコンテンツについて、著作権者の事前の書面による許可なく、複製・改変・配布・利用することを禁止します。
-
-本プロジェクトは再利用を許諾するライセンスの下では公開されていません。
+`Required Notice: Copyright (C) 2026 vor_ges and nur_ieren`
