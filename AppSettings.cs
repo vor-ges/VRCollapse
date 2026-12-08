@@ -1,4 +1,4 @@
-namespace VRChatWindowControl;
+namespace VRCollapse;
 
 internal sealed class AppSettings
 {
@@ -8,6 +8,6 @@ internal sealed class AppSettings
     // ウィンドウの高さ
     public int Height { get; set; } = 300;
 
-    // ツールの表示言語
-    public string Language { get; set; } = AppLanguage.DefaultCode;
+    // ツールの表示言語（初回はOSの表示言語から決める）
+    public string Language { get; set; } = AppLanguage.DetectDefaultCode();
 }

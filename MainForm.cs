@@ -1,7 +1,7 @@
 using System.IO;
-namespace VRChatWindowControl;
+namespace VRCollapse;
 
-public partial class Form1 : Form
+public partial class MainForm : Form
 {
     private readonly NotifyIcon trayIcon;
     private readonly ContextMenuStrip trayMenu;
@@ -15,9 +15,8 @@ public partial class Form1 : Form
 
     private AppSettings settings;
 
-    public Form1()
-	{
-
+    public MainForm()
+    {
         InitializeComponent();
 
         // 設定を読み込む
@@ -33,10 +32,8 @@ public partial class Form1 : Form
         // タスクトレイアイコン
         trayIcon = new NotifyIcon
         {
-            Text = "VRChat Window Control",
-            Icon = new Icon(
-                Path.Combine(AppContext.BaseDirectory, "app.ico")
-            ),
+            Text = "VRCollapse",
+            Icon = LoadTrayIcon(),
             Visible = true
         };
 
@@ -50,8 +47,8 @@ public partial class Form1 : Form
         };
         trayMenu.Items.Add(settingsItem);
 
-        pauseItem = new ToolStripMenuItem("一時停止");
-        resumeItem = new ToolStripMenuItem("再開");
+        pauseItem = new ToolStripMenuItem();
+        resumeItem = new ToolStripMenuItem();
 
         pauseItem.Click += (_, _) =>
         {
@@ -109,17 +106,42 @@ public partial class Form1 : Form
         monitor.Start();
     }
 
-    // 起動時はメインウィンドウを表示せず、タスクトレイに常駐する
-	protected override void SetVisibleCore(bool value)
-	{
-    	if (!IsHandleCreated && value)
-    	{
-        	value = false;
-        	CreateHandle();
-    	}
+    // トレイアイコンを読み込む。app.ico が無い環境でも起動できるようフォールバックする
+    private static Icon LoadTrayIcon()
+    {
+        try
+        {
+            string iconPath = Path.Combine(AppContext.BaseDirectory, "app.ico");
+            if (File.Exists(iconPath))
+            {
+                return new Icon(iconPath);
+            }
 
-    	base.SetVisibleCore(value);
-	}
+            Icon? associated = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            if (associated != null)
+            {
+                return associated;
+            }
+        }
+        catch
+        {
+            // フォールバックへ
+        }
+
+        return SystemIcons.Application;
+    }
+
+    // 起動時はメインウィンドウを表示せず、タスクトレイに常駐する
+    protected override void SetVisibleCore(bool value)
+    {
+        if (!IsHandleCreated && value)
+        {
+            value = false;
+            CreateHandle();
+        }
+
+        base.SetVisibleCore(value);
+    }
 
     // 設定画面を開く
     private void ShowSettings()
@@ -143,7 +165,7 @@ public partial class Form1 : Form
                 AppLanguageText text = AppLanguage.GetText(settings.Language);
                 MessageBox.Show(
                     text.SaveSuccess,
-                    "VRChat Window Control",
+                    "VRCollapse",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information
                 );
@@ -153,7 +175,7 @@ public partial class Form1 : Form
                 AppLanguageText text = AppLanguage.GetText(dialog.Settings.Language);
                 MessageBox.Show(
                     text.SaveErrorPrefix + ex.Message,
-                    "VRChat Window Control",
+                    "VRCollapse",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error
                 );

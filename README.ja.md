@@ -6,7 +6,7 @@ SteamVRの起動を検知し、VRChatのデスクトップウィンドウを自�
 
 ## 概要
 
-VRCollapse（インストール時のアプリ名は **VRChat Window Control**）は、SteamVRの起動状態を監視し、VRChatのウィンドウを自動的に操作するツールです。
+VRCollapseは、SteamVRの起動状態を監視し、VRChatのウィンドウを自動的に操作するツールです。
 
 SteamVRの起動後にVRChatのウィンドウを検出すると、指定したサイズに変更して最小化します。
 
@@ -25,17 +25,18 @@ SteamVRの起動後にVRChatのウィンドウを検出すると、指定した�
 
 - Windows 10 / 11
 - x64 アーキテクチャ
-- インストーラーのビルド形態によっては .NET 10 ランタイムが必要な場合があります
+
+.NET ランタイムはインストーラーに同梱されているため、別途ランタイムをインストールする必要はありません。
 
 ## インストール
 
 [GitHub Releases](https://github.com/vor-ges/VRCollapse/releases)から最新のインストーラーをダウンロードして実行してください。
 
-インストール時に、Windows起動時の自動起動やショートカットの作成を設定できます。アプリケーションは **VRChat Window Control**（`VRChatWindowControl.exe`）としてインストールされ、トレイ表示と設定フォルダにもこの名前が使われます。
+インストール時に、Windows起動時の自動起動やショートカットの作成を設定できます。アプリケーションは **VRCollapse**（`VRCollapse.exe`）としてインストールされます。旧名 VRChat Window Control からアップグレードする場合は、旧実行ファイルと旧ショートカットが削除され、設定は自動的に引き継がれます。
 
 ## 使い方
 
-1. VRCollapse（VRChat Window Control）を起動します。
+1. VRCollapseを起動します。
 2. アプリケーションがシステムトレイに常駐します。
 3. SteamVRを起動し、VRChatを起動します。
 4. VRChatのウィンドウが自動的にリサイズ・最小化されます。
@@ -52,12 +53,14 @@ SteamVRの起動後にVRChatのウィンドウを検出すると、指定した�
 - SteamVRが起動している場合のみ動作します。
 - SteamVRの起動後、最大120秒間VRChatのウィンドウを検出します。SteamVR起動から120秒以上経ってからVRChatを起動した場合は、SteamVRを再起動するまでウィンドウは処理されません。
 - 処理されるのは、その期間に最初に見つかったVRChatウィンドウのみです。手動でウィンドウを戻しても、SteamVRを再起動するまで再度最小化されません。
-- 設定は `%APPDATA%\VRChatWindowControl\settings.json` に保存されます。
-- アンインストール後も `%APPDATA%\VRChatWindowControl` の設定は残ります。
+- 設定は `%APPDATA%\VRCollapse\settings.json` に保存されます。旧名 VRChat Window Control の設定（`%APPDATA%\VRChatWindowControl\settings.json`）は初回起動時に自動で移行されます。
+- アンインストール後も `%APPDATA%\VRCollapse` の設定は残ります。
 - 設定画面を閉じてもアプリケーションは終了しません。
-- アプリケーションを同時に複数起動しないでください。
+- 同時に起動できるのは1つだけです。起動中に再度起動しても何も起きません。
 
 ## 開発環境
+
+`build.bat` を実行すると、自己完結型の win-x64 ビルドを `publish\` に発行し、インストーラーを作成します。スクリプトはインストーラー作成前に `publish\VRCollapse.exe` が生成されていることを確認します。
 
 - 言語: C#
 - フレームワーク: .NET 10
@@ -67,7 +70,7 @@ SteamVRの起動後にVRChatのウィンドウを検出すると、指定した�
 
 ## バージョン
 
-`1.2.0`
+`1.3.0`
 
 ## 作者
 

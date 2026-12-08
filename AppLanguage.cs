@@ -1,4 +1,6 @@
-namespace VRChatWindowControl;
+using System.Globalization;
+
+namespace VRCollapse;
 
 internal sealed record LanguageOption(string Code, string DisplayName);
 
@@ -38,11 +40,33 @@ internal static class AppLanguage
     public static string NormalizeCode(string? code) =>
         IsSupported(code) ? code! : DefaultCode;
 
+    // 初回起動時の既定言語をOSの表示言語から決める
+    public static string DetectDefaultCode()
+    {
+        string culture = CultureInfo.CurrentUICulture.Name;
+
+        if (culture.StartsWith("ja", StringComparison.OrdinalIgnoreCase)) return "ja";
+        if (culture.StartsWith("de", StringComparison.OrdinalIgnoreCase)) return "de";
+        if (culture.StartsWith("ko", StringComparison.OrdinalIgnoreCase)) return "ko";
+        if (culture.StartsWith("tr", StringComparison.OrdinalIgnoreCase)) return "tr";
+        if (culture.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+        {
+            return culture.Contains("Hant", StringComparison.OrdinalIgnoreCase) ||
+                   culture.Contains("TW", StringComparison.OrdinalIgnoreCase) ||
+                   culture.Contains("HK", StringComparison.OrdinalIgnoreCase) ||
+                   culture.Contains("MO", StringComparison.OrdinalIgnoreCase)
+                ? "zh-Hant"
+                : "zh-Hans";
+        }
+
+        return DefaultCode;
+    }
+
     public static AppLanguageText GetText(string? code) =>
         NormalizeCode(code) switch
         {
             "ja" => new(
-                "VRChat Window Control - 設定",
+                "VRCollapse - 設定",
                 "幅 (px)",
                 "高さ (px)",
                 "言語",
@@ -56,7 +80,7 @@ internal static class AppLanguage
                 "設定を保存できませんでした:\n"
             ),
             "de" => new(
-                "VRChat Window Control - Einstellungen",
+                "VRCollapse - Einstellungen",
                 "Breite (px)",
                 "Höhe (px)",
                 "Sprache",
@@ -70,7 +94,7 @@ internal static class AppLanguage
                 "Einstellungen konnten nicht gespeichert werden:\n"
             ),
             "ko" => new(
-                "VRChat Window Control - 설정",
+                "VRCollapse - 설정",
                 "너비 (px)",
                 "높이 (px)",
                 "언어",
@@ -84,7 +108,7 @@ internal static class AppLanguage
                 "설정을 저장할 수 없습니다:\n"
             ),
             "zh-Hans" => new(
-                "VRChat Window Control - 设置",
+                "VRCollapse - 设置",
                 "宽度（像素）",
                 "高度（像素）",
                 "语言",
@@ -98,7 +122,7 @@ internal static class AppLanguage
                 "无法保存设置：\n"
             ),
             "zh-Hant" => new(
-                "VRChat Window Control - 設定",
+                "VRCollapse - 設定",
                 "寬度（像素）",
                 "高度（像素）",
                 "語言",
@@ -112,7 +136,7 @@ internal static class AppLanguage
                 "無法儲存設定：\n"
             ),
             "tr" => new(
-                "VRChat Window Control - Ayarlar",
+                "VRCollapse - Ayarlar",
                 "Genişlik (px)",
                 "Yükseklik (px)",
                 "Dil",
@@ -126,7 +150,7 @@ internal static class AppLanguage
                 "Ayarlar kaydedilemedi:\n"
             ),
             _ => new(
-                "VRChat Window Control - Settings",
+                "VRCollapse - Settings",
                 "Width (px)",
                 "Height (px)",
                 "Language",

@@ -1,5 +1,11 @@
-#define MyAppName "VRChat Window Control"
-#define MyAppVersion "1.2.0"
+; publish フォルダに VRCollapse.exe が無いままインストーラーを作ると、
+; インストール後の起動で CreateProcess エラーになるため、ここで止める
+#if !FileExists("..\publish\VRCollapse.exe")
+  #error VRCollapse.exe not found in ..\publish. Run build.bat first (dotnet publish).
+#endif
+
+#define MyAppName "VRCollapse"
+#define MyAppVersion "1.3.0"
 #define MyAppPublisher "vor-ges"
 
 [Setup]
@@ -14,11 +20,11 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 UsePreviousPrivileges=yes
 OutputDir=output
-OutputBaseFilename=VRChatWindowControl-Setup-{#MyAppVersion}
+OutputBaseFilename=VRCollapse-Setup-{#MyAppVersion}
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
-UninstallDisplayIcon={app}\VRChatWindowControl.exe
+UninstallDisplayIcon={app}\VRCollapse.exe
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
 RestartApplications=no
@@ -29,11 +35,11 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 
 [CustomMessages]
 english.AdditionalTasks=Additional tasks:
-english.StartupTask=Start VRChat Window Control when Windows starts (recommended)
+english.StartupTask=Start VRCollapse when Windows starts (recommended)
 english.DesktopTask=Create a desktop shortcut
 english.StartMenuTask=Create a Start Menu shortcut
 japanese.AdditionalTasks=追加タスク:
-japanese.StartupTask=Windowsの起動時にVRChat Window Controlを起動する（推奨）
+japanese.StartupTask=Windowsの起動時にVRCollapseを起動する（推奨）
 japanese.DesktopTask=デスクトップにショートカットを作成する
 japanese.StartMenuTask=スタートメニューにショートカットを作成する
 
@@ -42,16 +48,23 @@ Name: "startup"; Description: "{cm:StartupTask}"; GroupDescription: "{cm:Additio
 Name: "desktopicon"; Description: "{cm:DesktopTask}"; GroupDescription: "{cm:AdditionalTasks}"; Flags: unchecked
 Name: "startmenuicon"; Description: "{cm:StartMenuTask}"; GroupDescription: "{cm:AdditionalTasks}"; Flags: unchecked
 
+[InstallDelete]
+; 旧名 VRChat Window Control 時代の実行ファイルとショートカットを残さない
+Type: files; Name: "{app}\VRChatWindowControl.exe"
+Type: files; Name: "{autoprograms}\VRChat Window Control.lnk"
+Type: files; Name: "{autodesktop}\VRChat Window Control.lnk"
+Type: files; Name: "{autostartup}\VRChat Window Control.lnk"
+
 [Files]
 Source: "..\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\VRChatWindowControl.exe"; Tasks: startmenuicon
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\VRChatWindowControl.exe"; Tasks: desktopicon
-Name: "{autostartup}\{#MyAppName}"; Filename: "{app}\VRChatWindowControl.exe"; Tasks: startup
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\VRCollapse.exe"; Tasks: startmenuicon
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\VRCollapse.exe"; Tasks: desktopicon
+Name: "{autostartup}\{#MyAppName}"; Filename: "{app}\VRCollapse.exe"; Tasks: startup
 
 [Run]
-Filename: "{app}\VRChatWindowControl.exe"; WorkingDir: "{app}"; Flags: nowait runhidden
+Filename: "{app}\VRCollapse.exe"; WorkingDir: "{app}"; Flags: nowait runhidden skipifdoesntexist
 
 [UninstallDelete]
-; Keep per-user settings in %APPDATA% so uninstalling does not erase preferences.
+; Keep per-user settings in %APPDATA%\VRCollapse so uninstalling does not erase preferences.

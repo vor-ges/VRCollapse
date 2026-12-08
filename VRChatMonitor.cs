@@ -1,9 +1,8 @@
-
 using System;
 using System.Diagnostics;
 using System.Windows.Forms;
 
-namespace VRChatWindowControl;
+namespace VRCollapse;
 
 internal sealed class VRChatMonitor : IDisposable
 {
@@ -13,10 +12,10 @@ internal sealed class VRChatMonitor : IDisposable
     // SteamVR起動後の検出期限
     private const int DetectionTimeoutSeconds = 120;
 
-    // ウィンドウ操作用のフラグ
+    // ウィンドウ操作用のフラグ (SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE)
     private const uint WindowPositionFlags = 0x0016;
 
-    // 最小化
+    // 最小化 (SW_MINIMIZE)
     private const int MinimizeWindow = 6;
 
     private readonly System.Windows.Forms.Timer timer;
@@ -25,8 +24,27 @@ internal sealed class VRChatMonitor : IDisposable
     private bool windowProcessed;
     private DateTime detectionDeadline;
 
-    // 一時停止状態
-    public bool Paused { get; set; }
+    // スプラッシュウィンドウを処理済みにしないため、同じハンドルが
+    // 次の監視タイミングでもメインウィンドウのままか確認してから操作する
+    private IntPtr pendingHandle;
+    private DateTime pendingSince;
+
+    private bool paused;
+
+    // 一時停止状態。再開時は、未処理なら検出期限を新しく取り直す
+    public bool Paused
+    {
+        get => paused;
+        set
+        {
+            if (paused && !value && !windowProcessed)
+            {
+                vrServerWasRunning = false;
+                pendingHandle = IntPtr.Zero;
+            }
+            paused = value;
+        }
+    }
 
     // 変更するウィンドウサイズ
     public int WindowWidth { get; set; } = 400;
@@ -62,6 +80,18 @@ internal sealed class VRChatMonitor : IDisposable
             return;
         }
 
+        try
+        {
+            Tick();
+        }
+        catch
+        {
+            // プロセスが監視の途中で終了した場合などは次のタイミングで再試行する
+        }
+    }
+
+    private void Tick()
+    {
         // SteamVRの起動状態を確認
         bool vrServerRunning = IsProcessRunning("vrserver");
 
@@ -73,12 +103,14 @@ internal sealed class VRChatMonitor : IDisposable
             );
 
             windowProcessed = false;
+            pendingHandle = IntPtr.Zero;
         }
 
         // SteamVRが終了した場合
         if (!vrServerRunning)
         {
             windowProcessed = false;
+            pendingHandle = IntPtr.Zero;
         }
 
         vrServerWasRunning = vrServerRunning;
@@ -96,41 +128,96 @@ internal sealed class VRChatMonitor : IDisposable
         }
 
         // VRChatのウィンドウを探す
+        IntPtr hWnd = FindVRChatWindow();
+        if (hWnd == IntPtr.Zero)
+        {
+            pendingHandle = IntPtr.Zero;
+            return;
+        }
+
+        // 同じハンドルが安定してから操作する（スプラッシュ対策）
+        if (pendingHandle != hWnd)
+        {
+            pendingHandle = hWnd;
+            pendingSince = DateTime.Now;
+            return;
+        }
+
+        if (DateTime.Now - pendingSince < TimeSpan.FromMilliseconds(900))
+        {
+            return;
+        }
+
+        // ウィンドウサイズを変更。失敗した場合は処理済みにせず次回再試行する
+        bool resized = NativeMethods.SetWindowPos(
+            hWnd,
+            IntPtr.Zero,
+            0,
+            0,
+            WindowWidth,
+            WindowHeight,
+            WindowPositionFlags
+        );
+
+        if (!resized)
+        {
+            return;
+        }
+
+        // ウィンドウを最小化。失敗した場合は次回再試行する
+        bool minimized = NativeMethods.ShowWindowAsync(
+            hWnd,
+            MinimizeWindow
+        );
+
+        if (!minimized)
+        {
+            return;
+        }
+
+        // 処理済みにする
+        windowProcessed = true;
+        pendingHandle = IntPtr.Zero;
+    }
+
+    private static IntPtr FindVRChatWindow()
+    {
         Process[] processes = Process.GetProcessesByName("VRChat");
 
-        foreach (Process process in processes)
+        try
         {
-            using (process)
+            foreach (Process process in processes)
             {
-                IntPtr hWnd = process.MainWindowHandle;
+                IntPtr hWnd;
+                try
+                {
+                    hWnd = process.MainWindowHandle;
+                }
+                catch
+                {
+                    continue;
+                }
 
-                // メインウィンドウが存在しない場合は次へ
                 if (hWnd == IntPtr.Zero)
                 {
                     continue;
                 }
 
-                // ウィンドウサイズを変更
-                NativeMethods.SetWindowPos(
-                    hWnd,
-                    IntPtr.Zero,
-                    0,
-                    0,
-                    WindowWidth,
-                    WindowHeight,
-                    WindowPositionFlags
-                );
+                if (!NativeMethods.IsWindowVisible(hWnd))
+                {
+                    continue;
+                }
 
-                // ウィンドウを最小化
-                NativeMethods.ShowWindowAsync(
-                    hWnd,
-                    MinimizeWindow
-                );
+                return hWnd;
+            }
 
-                // 処理済みにする
-                windowProcessed = true;
-
-                break;
+            return IntPtr.Zero;
+        }
+        finally
+        {
+            foreach (Process process in processes)
+            {
+                process.Dispose();
             }
         }
     }

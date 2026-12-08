@@ -6,7 +6,7 @@ A lightweight Windows application that automatically resizes and minimizes the V
 
 ## Overview
 
-VRCollapse (installed as **VRChat Window Control**) monitors SteamVR and detects the VRChat desktop window.
+VRCollapse monitors SteamVR and detects the VRChat desktop window.
 
 When SteamVR starts, the application resizes the VRChat window to the configured dimensions and minimizes it automatically.
 
@@ -25,17 +25,18 @@ The application runs in the Windows system tray.
 
 - Windows 10 / 11
 - x64 architecture
-- .NET 10 runtime may be required, depending on how the installer build was published
+
+The .NET runtime is bundled with the installer, so no separate runtime installation is required.
 
 ## Installation
 
 Download and run the latest installer from [GitHub Releases](https://github.com/vor-ges/VRCollapse/releases).
 
-The installer allows you to configure startup behavior and optional shortcuts. The application is installed as **VRChat Window Control** (`VRChatWindowControl.exe`), and its tray tooltip and settings folder use that name.
+The installer allows you to configure startup behavior and optional shortcuts. The application is installed as **VRCollapse** (`VRCollapse.exe`). If you are upgrading from the former VRChat Window Control, the old executable and shortcuts are removed and your settings are carried over automatically.
 
 ## Usage
 
-1. Launch VRCollapse (VRChat Window Control).
+1. Launch VRCollapse.
 2. The application runs in the system tray.
 3. Start SteamVR and launch VRChat.
 4. The VRChat window will be resized and minimized automatically.
@@ -52,12 +53,14 @@ Right-click the system tray icon to access the following options:
 - VRCollapse only operates when SteamVR is running.
 - The application checks for the VRChat window for up to 120 seconds after SteamVR starts. If VRChat is launched more than 120 seconds after SteamVR, its window is not processed until SteamVR is restarted.
 - Only the first VRChat window found in that period is processed. If you restore the window manually, it is not minimized again until SteamVR restarts.
-- Settings are saved in `%APPDATA%\VRChatWindowControl\settings.json`.
-- Settings remain in `%APPDATA%\VRChatWindowControl` after uninstalling.
+- Settings are saved in `%APPDATA%\VRCollapse\settings.json`. Settings from the former VRChat Window Control (`%APPDATA%\VRChatWindowControl\settings.json`) are migrated automatically on first launch.
+- Settings remain in `%APPDATA%\VRCollapse` after uninstalling.
 - Closing the settings window does not exit the application.
-- Do not run multiple instances of the application at the same time.
+- Only one instance runs at a time; launching it again while it is already running does nothing.
 
 ## Development
+
+Run `build.bat` to publish the self-contained win-x64 build to `publish\` and compile the installer. The script verifies that `publish\VRCollapse.exe` was produced before building the installer.
 
 - Language: C#
 - Framework: .NET 10
@@ -67,7 +70,7 @@ Right-click the system tray icon to access the following options:
 
 ## Version
 
-`1.2.0`
+`1.3.0`
 
 ## Author
 

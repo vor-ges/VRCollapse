@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace VRChatWindowControl;
+namespace VRCollapse;
 
 internal static class NativeMethods
 {
@@ -20,5 +20,10 @@ internal static class NativeMethods
     internal static extern bool ShowWindowAsync(
         IntPtr hWnd,
         int nCmdShow
+    );
+
+    [DllImport("user32.dll")]
+    internal static extern bool IsWindowVisible(
+        IntPtr hWnd
     );
 }

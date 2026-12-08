@@ -1,11 +1,12 @@
-﻿namespace VRChatWindowControl;
+#nullable enable
+namespace VRCollapse;
 
-partial class Form1
+partial class MainForm
 {
     /// <summary>
     ///  Required designer variable.
     /// </summary>
-    private System.ComponentModel.IContainer components = null;
+    private System.ComponentModel.IContainer? components = null;
 
     /// <summary>
     ///  Clean up any resources being used.
@@ -31,7 +32,7 @@ partial class Form1
         components = new System.ComponentModel.Container();
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(800, 450);
-        Text = "Form1";
+        Text = "VRCollapse";
     }
 
     #endregion
