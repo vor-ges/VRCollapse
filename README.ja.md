@@ -1,4 +1,4 @@
-# VRChat Window Control
+# VRCollapse
 
 SteamVRの起動を検知し、VRChatのデスクトップウィンドウを自動的にリサイズ・最小化するWindows向けアプリケーションです。
 
@@ -6,7 +6,7 @@ SteamVRの起動を検知し、VRChatのデスクトップウィンドウを自�
 
 ## 概要
 
-VRChat Window Controlは、SteamVRの起動状態を監視し、VRChatのウィンドウを自動的に操作するツールです。
+VRCollapseは、SteamVRの起動状態を監視し、VRChatのウィンドウを自動的に操作するツールです。
 
 SteamVRの起動後にVRChatのウィンドウを検出すると、指定したサイズに変更して最小化します。
 
@@ -28,13 +28,13 @@ SteamVRの起動後にVRChatのウィンドウを検出すると、指定した�
 
 ## インストール
 
-[GitHub Releases](https://github.com/vor-ges/VRChatWindowControl/releases)から最新のインストーラーをダウンロードして実行してください。
+[GitHub Releases](https://github.com/vor-ges/VRCollapse/releases)から最新のインストーラーをダウンロードして実行してください。
 
 インストール時に、Windows起動時の自動起動やショートカットの作成を設定できます。
 
 ## 使い方
 
-1. VRChat Window Controlを起動します。
+1. VRCollapseを起動します。
 2. アプリケーションがシステムトレイに常駐します。
 3. SteamVRを起動し、VRChatを起動します。
 4. VRChatのウィンドウが自動的にリサイズ・最小化されます。
@@ -50,7 +50,7 @@ SteamVRの起動後にVRChatのウィンドウを検出すると、指定した�
 
 - SteamVRが起動している場合のみ動作します。
 - SteamVRの起動後、最大120秒間VRChatのウィンドウを検出します。
-- 設定は `%APPDATA%\VRChatWindowControl` に保存されます。
+- 設定は `%APPDATA%\VRCollapse` に保存されます。
 - 設定画面を閉じてもアプリケーションは終了しません。
 
 ## 開発環境
