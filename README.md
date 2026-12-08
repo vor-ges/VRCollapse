@@ -1,4 +1,4 @@
-# VRChat Window Control
+# VRCollapse
 
 A lightweight Windows application that automatically resizes and minimizes the VRChat desktop window when SteamVR is running.
 
@@ -28,13 +28,13 @@ The application runs in the Windows system tray.
 
 ## Installation
 
-Download and run the latest installer from [GitHub Releases](https://github.com/vor-ges/VRChatWindowControl/releases).
+Download and run the latest installer from [GitHub Releases](https://github.com/vor-ges/VRCollapse/releases).
 
 The installer allows you to configure startup behavior and optional shortcuts.
 
 ## Usage
 
-1. Launch VRChat Window Control.
+1. Launch VRCollapse.
 2. The application runs in the system tray.
 3. Start SteamVR and launch VRChat.
 4. The VRChat window will be resized and minimized automatically.
@@ -48,9 +48,9 @@ Right-click the system tray icon to access the following options:
 
 ## Notes
 
-- VRChat Window Control only operates when SteamVR is running.
+- VRCollapse only operates when SteamVR is running.
 - The application checks for the VRChat window for up to 120 seconds after SteamVR starts.
-- Window dimensions are saved in `%APPDATA%\VRChatWindowControl`.
+- Window dimensions are saved in `%APPDATA%\VRCollapse`.
 - Closing the settings window does not exit the application.
 
 ## Development
