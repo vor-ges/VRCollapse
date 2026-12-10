@@ -143,36 +143,26 @@ public partial class MainForm : Form
         base.SetVisibleCore(value);
     }
 
-    // 設定画面を開く
+    // 設定画面を開く（変更はその場で反映され、設定ファイルへ保存される）
     private void ShowSettings()
     {
-        using var dialog = new SettingsForm(settings);
-
-        if (dialog.ShowDialog(this) == DialogResult.OK)
+        using var dialog = new SettingsForm(settings, updated =>
         {
+            settings = updated;
+
+            ApplyLanguage();
+
+            // 監視処理にも新しいサイズを反映
+            monitor.WindowWidth = settings.Width;
+            monitor.WindowHeight = settings.Height;
+
             try
             {
-                SettingsManager.Save(dialog.Settings);
-
-                settings = dialog.Settings;
-
-                ApplyLanguage();
-
-                // 監視処理にも新しいサイズを反映
-                monitor.WindowWidth = settings.Width;
-                monitor.WindowHeight = settings.Height;
-
-                AppLanguageText text = AppLanguage.GetText(settings.Language);
-                MessageBox.Show(
-                    text.SaveSuccess,
-                    "VRCollapse",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information
-                );
+                SettingsManager.Save(settings);
             }
             catch (Exception ex)
             {
-                AppLanguageText text = AppLanguage.GetText(dialog.Settings.Language);
+                AppLanguageText text = AppLanguage.GetText(settings.Language);
                 MessageBox.Show(
                     text.SaveErrorPrefix + ex.Message,
                     "VRCollapse",
@@ -180,7 +170,9 @@ public partial class MainForm : Form
                     MessageBoxIcon.Error
                 );
             }
-        }
+        });
+
+        dialog.ShowDialog(this);
     }
 
     private void ApplyLanguage()

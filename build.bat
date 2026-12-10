@@ -5,6 +5,8 @@ cd /d %~dp0
 rem Old-name files must be removed first, otherwise the old project may be published.
 set OLD=
 if exist VRChatWindowControl.csproj set OLD=1
+if exist VRChatWindowControl.csproj.user set OLD=1
+if exist Installer\VRChatWindowControl.iss set OLD=1
 if exist Form1.cs set OLD=1
 if exist Form1.Designer.cs set OLD=1
 if exist NativeMethod.cs set OLD=1
@@ -50,4 +52,11 @@ if not defined ISCC (
 %ISCC% Installer\VRCollapse.iss
 if errorlevel 1 exit /b 1
 
-echo Done: Installer\output\VRCollapse-Setup-1.3.0.exe
+rem Read the version from the project file for the final message.
+set APPVER=
+for /f "tokens=3 delims=<>" %%V in ('findstr /c:"<Version>" VRCollapse.csproj') do set APPVER=%%V
+if defined APPVER (
+  echo Done: Installer\output\VRCollapse-Setup-%APPVER%.exe
+) else (
+  echo Done: Installer\output\VRCollapse-Setup-*.exe
+)

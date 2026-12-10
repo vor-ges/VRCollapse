@@ -6,6 +6,10 @@
 /obj/
 /publish/
 
+# Visual Studio / user-specific files
+*.user
+.vs/
+
 # Inno Setup backup files
 *.iss~
 

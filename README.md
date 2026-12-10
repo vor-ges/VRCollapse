@@ -20,6 +20,7 @@ The application runs in the Windows system tray.
 - **System Tray Operation** — Runs in the background.
 - **Pause / Resume** — Temporarily suspends or resumes monitoring.
 - **Multilingual Interface** — Supports English, Japanese, German, Korean, Simplified Chinese, Traditional Chinese, and Turkish.
+- **Update Check** — The settings window shows the app name and current version and can check GitHub Releases for a newer version.
 
 ## Requirements
 
@@ -32,7 +33,7 @@ The .NET runtime is bundled with the installer, so no separate runtime installat
 
 Download and run the latest installer from [GitHub Releases](https://github.com/vor-ges/VRCollapse/releases).
 
-The installer allows you to configure startup behavior and optional shortcuts. The application is installed as **VRCollapse** (`VRCollapse.exe`). If you are upgrading from the former VRChat Window Control, the old executable and shortcuts are removed and your settings are carried over automatically.
+The installer allows you to configure startup behavior and optional shortcuts. The application is installed as **VRCollapse** (`VRCollapse.exe`), and the install folder is always named `VRCollapse`. If you are upgrading from the former VRChat Window Control, the old executable and shortcuts are removed and your settings are carried over automatically. An additional task, shown only when an old installation is detected, deletes the old folders (the old install folder and `%APPDATA%\VRChatWindowControl`) after your settings have been migrated.
 
 ## Usage
 
@@ -43,7 +44,7 @@ The installer allows you to configure startup behavior and optional shortcuts. T
 
 Right-click the system tray icon to access the following options:
 
-- **Settings** — Configure window dimensions and interface language.
+- **Settings** — Configure window dimensions and interface language. Changes are applied and saved immediately. The app name and current version are shown here, and **Check for updates** compares it with the latest GitHub Release and opens the download page when a newer version is available.
 - **Pause** — Temporarily stops monitoring.
 - **Resume** — Restarts monitoring.
 - **Exit** — Closes the application.
@@ -70,7 +71,7 @@ Run `build.bat` to publish the self-contained win-x64 build to `publish\` and co
 
 ## Version
 
-`1.3.0`
+`1.4.2`
 
 ## Author
 

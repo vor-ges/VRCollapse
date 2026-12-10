@@ -4,11 +4,17 @@ on:
   push:
     branches:
       - main
+    tags:
+      - 'v*'
     paths:
       - 'Installer/**'
       - '*.cs'
       - '*.csproj'
       - 'app.ico'
+      - 'build.bat'
+      - 'Properties/**'
+      - 'README.md'
+      - 'README.ja.md'
       - '.github/workflows/**'
   workflow_dispatch:
 
@@ -29,8 +35,15 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Publish application
-        run: dotnet publish VRChatWindowControl.csproj --configuration Release --runtime win-x64 --self-contained true --output publish
+        run: dotnet publish VRCollapse.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=false --output publish
         shell: pwsh
+
+      - name: Verify publish output
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "publish/VRCollapse.exe")) {
+            throw "publish/VRCollapse.exe was not produced. Publish output is incomplete."
+          }
 
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
@@ -51,7 +64,7 @@ jobs:
             throw "Inno Setup compiler (ISCC.exe) was not found."
           }
 
-          & $compiler.FullName "Installer/VRChatWindowControl.iss"
+          & $compiler.FullName "Installer/VRCollapse.iss"
 
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
@@ -60,7 +73,32 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: VRChatWindowControl-Setup
-          path: Installer/output/VRChatWindowControl-Setup-*.exe
+          name: VRCollapse-Setup
+          path: Installer/output/VRCollapse-Setup-*.exe
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download installer
+        uses: actions/download-artifact@v4
+        with:
+          name: VRCollapse-Setup
+          path: release
+
+      - name: Attach installer to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release/*.exe --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" release/*.exe --title "$GITHUB_REF_NAME" --generate-notes
+          fi
