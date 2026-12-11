@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -23,14 +26,18 @@ internal sealed record UpdateCheckResult(
 /// <summary>
 /// GitHub Releases の最新版と比較するアップデート確認（Transfontor と同じ配布方式）。
 /// 自動ダウンロードや自動インストールは行わず、新しい版がある場合は
-/// ダウンロード先（インストーラーの直接リンク、無ければ Release ページ）を返す。
+/// ダウンロード先（検証済みのインストーラー直接リンク、無ければ Release ページ）を返す。
+/// 資産の選別は Transfontor の統一版と同型に厳密化した: VRCollapse で始まる .exe で、
+/// 自リポジトリの releases/download 配下の URL だけを受け付け、Setup を優先する。
+/// Release ページ URL も自リポジトリ配下だけを受け付ける。
 /// </summary>
-internal static class UpdateChecker
+internal static partial class UpdateChecker
 {
+    private const string Repository = "vor-ges/VRCollapse";
     private const string LatestReleaseApiUrl =
-        "https://api.github.com/repos/vor-ges/VRCollapse/releases/latest";
+        "https://api.github.com/repos/" + Repository + "/releases/latest";
     private const string ReleasesPageUrl =
-        "https://github.com/vor-ges/VRCollapse/releases";
+        "https://github.com/" + Repository + "/releases";
 
     // 静的初期化子は宣言順に実行されるため、CurrentVersion を先に宣言し、
     // HttpClient は遅延生成にする（生成時に CurrentVersionText を読むため）
@@ -38,6 +45,10 @@ internal static class UpdateChecker
         Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0, 0));
 
     public static string CurrentVersionText => CurrentVersion.ToString(3);
+
+    // VRCollapse で始まる .exe だけをインストーラー候補にする。
+    [GeneratedRegex(@"^VRCollapse[A-Za-z0-9._\-]*\.exe$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex InstallerNamePattern();
 
     private static readonly Lazy<HttpClient> HttpLazy = new(CreateHttpClient);
 
@@ -72,13 +83,17 @@ internal static class UpdateChecker
             if (!TryParseVersion(tag, out var latest))
                 return Failed();
 
-            string downloadUrl = FindInstallerUrl(root) ?? GetString(root, "html_url") ?? ReleasesPageUrl;
+            string downloadUrl = FindInstallerUrl(root) ?? GetReleasePageUrl(root);
             var status = latest > CurrentVersion
                 ? UpdateCheckStatus.UpdateAvailable
                 : UpdateCheckStatus.UpToDate;
             return new UpdateCheckResult(status, latest.ToString(3), downloadUrl);
         }
-        catch (OperationCanceledException)
+        // 自分でキャンセルしたときだけ投げ直す。HttpClient のタイムアウトも
+        // TaskCanceledException (OperationCanceledException の派生) で来るため、
+        // トークン未キャンセルのものは失敗として扱わないと、遅い回線では
+        // 失敗表示が出ずにボタンだけ戻る。
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
         }
@@ -97,13 +112,37 @@ internal static class UpdateChecker
             assets.ValueKind != JsonValueKind.Array)
             return null;
 
+        // 自分のリポジトリのリリース資産だけを受け付ける。
+        string downloadPrefix = $"https://github.com/{Repository}/releases/download/";
+        var candidates = new List<(string Name, string Url)>();
         foreach (var asset in assets.EnumerateArray())
         {
-            string name = GetString(asset, "name") ?? string.Empty;
-            if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                return GetString(asset, "browser_download_url");
+            string? name = GetString(asset, "name");
+            string? url = GetString(asset, "browser_download_url");
+            if (name is null || url is null
+                || !InstallerNamePattern().IsMatch(name)
+                || !url.StartsWith(downloadPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            candidates.Add((name, url));
         }
-        return null;
+
+        // "Setup" を含むものを優先 (単体 exe よりインストーラーを選ぶ)。
+        return candidates
+            .OrderByDescending(candidate => candidate.Name.Contains("Setup", StringComparison.OrdinalIgnoreCase))
+            .Select(candidate => candidate.Url)
+            .FirstOrDefault();
+    }
+
+    private static string GetReleasePageUrl(JsonElement root)
+    {
+        string? page = GetString(root, "html_url");
+        // 自リポジトリ配下のページだけを受け付ける。
+        if (page is null || !page.StartsWith($"https://github.com/{Repository}/", StringComparison.OrdinalIgnoreCase))
+            return ReleasesPageUrl;
+        return page;
     }
 
     private static string? GetString(JsonElement element, string propertyName) =>
@@ -118,10 +157,10 @@ internal static class UpdateChecker
         string text = tag.Trim();
         if (text.StartsWith('v') || text.StartsWith('V'))
             text = text[1..];
-        // プレリリース表記（-beta 等）は比較対象から外す
-        int dash = text.IndexOf('-');
-        if (dash >= 0)
-            text = text[..dash];
+        // プレリリース表記（-beta 等）とビルドメタデータは比較対象から外す
+        int suffix = text.IndexOfAny(['-', '+']);
+        if (suffix >= 0)
+            text = text[..suffix];
         if (!Version.TryParse(text, out var parsed))
             return false;
         version = Normalize(parsed);

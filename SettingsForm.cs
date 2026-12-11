@@ -14,7 +14,6 @@ internal sealed class SettingsForm : Form
     private readonly Label widthLabel;
     private readonly Label heightLabel;
     private readonly Label languageLabel;
-    private readonly Label appNameLabel;
     private readonly Label versionLabel;
     private readonly Label versionValueLabel;
     private readonly Button checkUpdateButton;
@@ -35,7 +34,7 @@ internal sealed class SettingsForm : Form
             Language = AppLanguage.NormalizeCode(currentSettings.Language)
         };
 
-        Size = new Size(390, 370);
+        Size = new Size(390, 340);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -89,38 +88,29 @@ internal sealed class SettingsForm : Form
             SelectedValue = Settings.Language
         };
 
-        // About は設定欄に合流する: アプリ名、バージョン、アップデート確認ボタン
-        appNameLabel = new Label
-        {
-            Location = new Point(20, 140),
-            Size = new Size(325, 25),
-            Font = new Font(Font, FontStyle.Bold),
-            Text = "VRCollapse"
-        };
-
         versionLabel = new Label
         {
-            Location = new Point(20, 170),
+            Location = new Point(20, 140),
             Size = new Size(110, 25)
         };
 
         versionValueLabel = new Label
         {
-            Location = new Point(145, 170),
+            Location = new Point(145, 140),
             Size = new Size(200, 25),
             Text = UpdateChecker.CurrentVersionText
         };
 
         checkUpdateButton = new Button
         {
-            Location = new Point(145, 200),
+            Location = new Point(145, 170),
             Size = new Size(200, 30),
             FlatStyle = FlatStyle.Flat
         };
 
         closeButton = new Button
         {
-            Location = new Point(255, 255),
+            Location = new Point(255, 225),
             Size = new Size(90, 30),
             FlatStyle = FlatStyle.Flat,
             DialogResult = DialogResult.OK
@@ -136,6 +126,9 @@ internal sealed class SettingsForm : Form
             ApplyAndSave();
         };
 
+        StylePlainButton(checkUpdateButton);
+        StylePlainButton(closeButton);
+
         checkUpdateButton.Click += async (_, _) => await CheckForUpdatesAsync();
 
         FormClosed += (_, _) => updateCheckCancellation.Cancel();
@@ -148,7 +141,6 @@ internal sealed class SettingsForm : Form
             heightInput,
             languageLabel,
             languageInput,
-            appNameLabel,
             versionLabel,
             versionValueLabel,
             checkUpdateButton,
@@ -157,9 +149,21 @@ internal sealed class SettingsForm : Form
 
         ApplyLanguage(AppLanguage.GetText(Settings.Language));
 
-        AcceptButton = closeButton;
+        // AcceptButton にすると既定ボタンの枠が太く描かれるため、Esc 用の CancelButton だけにする
         CancelButton = closeButton;
         initialized = true;
+    }
+
+    // 無機質な細枠ボタン（古典的な設定ツールの見た目に寄せる）
+    private static void StylePlainButton(Button button)
+    {
+        button.FlatStyle = FlatStyle.Flat;
+        button.UseVisualStyleBackColor = false;
+        button.BackColor = Color.FromArgb(240, 240, 240);
+        button.FlatAppearance.BorderSize = 1;
+        button.FlatAppearance.BorderColor = Color.FromArgb(173, 173, 173);
+        button.FlatAppearance.MouseOverBackColor = Color.FromArgb(245, 245, 245);
+        button.FlatAppearance.MouseDownBackColor = Color.FromArgb(225, 225, 225);
     }
 
     private void ApplyAndSave()

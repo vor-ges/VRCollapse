@@ -5,7 +5,7 @@
 #endif
 
 #define MyAppName "VRCollapse"
-#define MyAppVersion "1.4.2"
+#define MyAppVersion "1.4.3"
 #define MyAppPublisher "vor-ges"
 
 [Setup]

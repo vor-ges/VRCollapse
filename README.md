@@ -71,7 +71,7 @@ Run `build.bat` to publish the self-contained win-x64 build to `publish\` and co
 
 ## Version
 
-`1.4.2`
+`1.4.3`
 
 ## Author
 
