@@ -20,7 +20,7 @@ The application runs in the Windows system tray.
 - **System Tray Operation** — Runs in the background.
 - **Pause / Resume** — Temporarily suspends or resumes monitoring.
 - **Multilingual Interface** — Supports English, Japanese, German, Korean, Simplified Chinese, Traditional Chinese, and Turkish.
-- **Update Check** — The settings window shows the app name and current version and can check GitHub Releases for a newer version.
+- **Update Check** — The settings window shows the current version and can check GitHub Releases for a newer version.
 
 ## Requirements
 
@@ -44,7 +44,7 @@ The installer allows you to configure startup behavior and optional shortcuts. T
 
 Right-click the system tray icon to access the following options:
 
-- **Settings** — Configure window dimensions and interface language. Changes are applied and saved immediately. The app name and current version are shown here, and **Check for updates** compares it with the latest GitHub Release and opens the download page when a newer version is available.
+- **Settings** — Configure window dimensions and interface language. Changes are applied and saved immediately. The current version is shown here, and **Check for updates** compares it with the latest GitHub Release and opens the download page when a newer version is available.
 - **Pause** — Temporarily stops monitoring.
 - **Resume** — Restarts monitoring.
 - **Exit** — Closes the application.
