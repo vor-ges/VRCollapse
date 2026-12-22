@@ -18,7 +18,7 @@ The application runs in the Windows system tray.
 - **Window Management** — Resizes and minimizes the VRChat window automatically.
 - **Configurable Window Size** — Customize the window width and height.
 - **System Tray Operation** — Runs in the background.
-- **Pause / Resume** — Temporarily suspends or resumes monitoring.
+- **Enabled / Disabled** — Temporarily suspends or resumes monitoring.
 - **Multilingual Interface** — Supports English, Japanese, German, Korean, Simplified Chinese, Traditional Chinese, and Turkish.
 - **Update Check** — The settings window shows the current version and can check GitHub Releases for a newer version.
 
@@ -44,9 +44,8 @@ The installer allows you to configure startup behavior and optional shortcuts. T
 
 Right-click the system tray icon to access the following options:
 
+- **Enabled / Disabled** — Toggles monitoring on or off.
 - **Settings** — Configure window dimensions and interface language. Changes are applied and saved immediately. The current version is shown here, and **Check for updates** compares it with the latest GitHub Release and opens the download page when a newer version is available.
-- **Pause** — Temporarily stops monitoring.
-- **Resume** — Restarts monitoring.
 - **Exit** — Closes the application.
 
 ## Notes
@@ -71,7 +70,7 @@ Run `build.bat` to publish the self-contained win-x64 build to `publish\` and co
 
 ## Version
 
-`1.4.3`
+`1.5.0`
 
 ## Author
 

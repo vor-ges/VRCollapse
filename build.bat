@@ -21,6 +21,14 @@ if defined OLD (
   exit /b 1
 )
 
+rem The version lives only in VRCollapse.csproj; pass it to the installer below.
+set APPVER=
+for /f "tokens=3 delims=<>" %%V in ('findstr /c:"<Version>" VRCollapse.csproj') do set APPVER=%%V
+if not defined APPVER (
+  echo [ERROR] Could not read ^<Version^> from VRCollapse.csproj.
+  exit /b 1
+)
+
 rem Start from a clean publish folder so stale files cannot slip into the installer.
 if exist publish rmdir /s /q publish
 
@@ -49,14 +57,11 @@ if not defined ISCC (
   exit /b 0
 )
 
-%ISCC% Installer\VRCollapse.iss
+%ISCC% /DMyAppVersion=%APPVER% Installer\VRCollapse.iss
 if errorlevel 1 exit /b 1
 
-rem Read the version from the project file for the final message.
-set APPVER=
-for /f "tokens=3 delims=<>" %%V in ('findstr /c:"<Version>" VRCollapse.csproj') do set APPVER=%%V
-if defined APPVER (
-  echo Done: Installer\output\VRCollapse-Setup-%APPVER%.exe
-) else (
-  echo Done: Installer\output\VRCollapse-Setup-*.exe
+if not exist "Installer\output\VRCollapse-Setup-%APPVER%.exe" (
+  echo [ERROR] Installer\output\VRCollapse-Setup-%APPVER%.exe was not produced.
+  exit /b 1
 )
+echo Done: Installer\output\VRCollapse-Setup-%APPVER%.exe

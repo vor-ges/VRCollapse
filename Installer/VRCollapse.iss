@@ -5,7 +5,11 @@
 #endif
 
 #define MyAppName "VRCollapse"
-#define MyAppVersion "1.4.3"
+; build.bat passes /DMyAppVersion from VRCollapse.csproj (single source of truth).
+; This fallback is only for compiling the .iss manually.
+#ifndef MyAppVersion
+  #define MyAppVersion "1.5.0"
+#endif
 #define MyAppPublisher "vor-ges"
 
 [Setup]

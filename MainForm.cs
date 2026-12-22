@@ -6,8 +6,7 @@ public partial class MainForm : Form
     private readonly NotifyIcon trayIcon;
     private readonly ContextMenuStrip trayMenu;
 
-    private readonly ToolStripMenuItem pauseItem;
-    private readonly ToolStripMenuItem resumeItem;
+    private readonly ToolStripMenuItem enabledItem;
     private readonly ToolStripMenuItem settingsItem;
     private readonly ToolStripMenuItem exitItem;
 
@@ -40,32 +39,21 @@ public partial class MainForm : Form
         // タスクトレイメニュー
         trayMenu = new ContextMenuStrip();
 
+        enabledItem = new ToolStripMenuItem { Checked = true };
+        enabledItem.Click += (_, _) =>
+        {
+            monitor.Paused = !monitor.Paused;
+            enabledItem.Checked = !monitor.Paused;
+            ApplyLanguage();
+        };
+        trayMenu.Items.Add(enabledItem);
+
         settingsItem = new ToolStripMenuItem();
         settingsItem.Click += (_, _) =>
         {
             ShowSettings();
         };
         trayMenu.Items.Add(settingsItem);
-
-        pauseItem = new ToolStripMenuItem();
-        resumeItem = new ToolStripMenuItem();
-
-        pauseItem.Click += (_, _) =>
-        {
-            monitor.Paused = true;
-            pauseItem.Enabled = false;
-            resumeItem.Enabled = true;
-        };
-
-        resumeItem.Click += (_, _) =>
-        {
-            monitor.Paused = false;
-            pauseItem.Enabled = true;
-            resumeItem.Enabled = false;
-        };
-
-        trayMenu.Items.Add(pauseItem);
-        trayMenu.Items.Add(resumeItem);
 
         trayMenu.Items.Add(new ToolStripSeparator());
 
@@ -75,8 +63,6 @@ public partial class MainForm : Form
             Application.Exit();
         };
         trayMenu.Items.Add(exitItem);
-
-        resumeItem.Enabled = false;
 
         trayIcon.ContextMenuStrip = trayMenu;
         trayIcon.DoubleClick += (_, _) => ShowSettings();
@@ -179,8 +165,7 @@ public partial class MainForm : Form
     {
         AppLanguageText text = AppLanguage.GetText(settings.Language);
         settingsItem.Text = text.TraySettings;
-        pauseItem.Text = text.TrayPause;
-        resumeItem.Text = text.TrayResume;
+        enabledItem.Text = monitor.Paused ? text.TrayDisabled : text.TrayEnabled;
         exitItem.Text = text.TrayExit;
     }
 }
