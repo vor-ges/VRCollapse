@@ -64,10 +64,26 @@ jobs:
             throw "Inno Setup compiler (ISCC.exe) was not found."
           }
 
-          & $compiler.FullName "Installer/VRCollapse.iss"
+          # The version lives only in VRCollapse.csproj (same as build.bat);
+          # pass it to the installer instead of relying on the .iss fallback.
+          [xml]$project = Get-Content "VRCollapse.csproj" -Raw
+          $version = $project.Project.PropertyGroup.Version |
+            Where-Object { $_ } |
+            Select-Object -First 1
+
+          if (-not $version) {
+            throw "Could not read <Version> from VRCollapse.csproj."
+          }
+
+          & $compiler.FullName "/DMyAppVersion=$version" "Installer/VRCollapse.iss"
 
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
+          }
+
+          $installer = "Installer/output/VRCollapse-Setup-$version.exe"
+          if (-not (Test-Path $installer)) {
+            throw "$installer was not produced."
           }
 
       - name: Upload installer
